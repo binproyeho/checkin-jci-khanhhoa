@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>HKT QR Check-in Pro</title>
+    <title>JCI Khanhhoa QR Check-in Pro</title>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -209,7 +209,7 @@
 <body>
 
 <header>
-    <h1>🎯 HKT QR CHECK-IN PRO</h1>
+    <h1>🎯 CHECK-IN EVENT</h1>
 </header>
 
 <main class="main-content">
@@ -309,7 +309,7 @@
                 elements.checkinBtn.style.visibility = "hidden";
             } else {
                 showStatus(`⚠️ ${data.message || 'Mã không hợp lệ'}`, "error");
-                elements.userInfoBox.innerHTML = '<span style="color: #ef4444;">Dữ liệu không chính xác</span>';
+                elements.userInfoBox.innerHTML = '<span style="color: #ef4444;">Không có thông tin</span>';
                 elements.userInfoBox.className = "user-card";
             }
         } catch (err) {
