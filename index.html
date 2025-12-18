@@ -10,154 +10,199 @@
         :root {
             --primary: #2563eb;
             --primary-dark: #1e40af;
-            --bg: #f8fafc;
+            --bg: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #0f172a;
+            --text-muted: #64748b;
             --success: #10b981;
             --error: #ef4444;
             --border: #e2e8f0;
+            --radius: 20px;
         }
 
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; transition: all 0.2s ease; }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             margin: 0;
             background: var(--bg);
             color: var(--text-main);
+            display: flex;
+            flex-direction: column;
             min-height: 100vh;
         }
 
         header {
-            padding: 16px;
+            padding: 20px;
             text-align: center;
             background: white;
             border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
         }
 
-        header h1 { margin: 0; font-size: 1.2rem; color: var(--primary); font-weight: 800; }
+        header h1 { margin: 0; font-size: 1.4rem; color: var(--primary); font-weight: 800; letter-spacing: -0.5px; }
 
         .main-content {
-            max-width: 1000px;
-            margin: 20px auto;
-            padding: 0 15px;
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 20px;
             display: grid;
             grid-template-columns: 1fr 400px;
-            gap: 20px;
+            gap: 24px;
+            width: 100%;
         }
 
-        /* --- VÙNG SCANNER (MÀU XANH) --- */
+        /* --- VÙNG SCANNER --- */
         .panel-scanner {
-            background: var(--primary); /* Đổi sang màu xanh */
-            border-radius: 24px;
-            padding: 15px;
-            border: 5px solid white;
-            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
-            min-height: 450px; /* Cố định chiều cao tránh nhảy khung */
+            background: var(--primary);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 8px solid white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            height: 550px; /* Cố định chiều cao scanner */
             display: flex;
             flex-direction: column;
             justify-content: center;
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Ghi đè style của thư viện để có nút trắng chữ xanh */
-        #scanner { width: 100%; border: none !important; }
+        #scanner { width: 100%; border: none !important; border-radius: 12px; overflow: hidden; }
+        
+        /* Custom buttons inside library */
         #scanner button {
             background-color: white !important;
             color: var(--primary) !important;
             border: none !important;
-            padding: 12px 24px !important;
+            padding: 14px 28px !important;
             font-weight: 700 !important;
             border-radius: 12px !important;
             text-transform: uppercase;
             cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-        #scanner span { color: white !important; font-weight: 500; }
-        #scanner select { padding: 8px; border-radius: 8px; margin: 10px 0; }
+        #scanner select { padding: 10px; border-radius: 8px; border: 1px solid white; margin-top: 10px; }
 
         /* --- VÙNG ACTIONS --- */
-        .panel-actions { display: flex; flex-direction: column; gap: 20px; }
+        .panel-actions { display: flex; flex-direction: column; gap: 24px; }
 
         .glass-card {
             background: white;
-            border-radius: 20px;
+            border-radius: var(--radius);
             padding: 24px;
             border: 1px solid var(--border);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
-        /* Cố định chiều cao khung kết quả để không nhảy */
+        .status-label { 
+            font-size: 0.7rem; 
+            font-weight: 800; 
+            color: var(--text-muted); 
+            text-transform: uppercase; 
+            margin-bottom: 16px; 
+            display: block; 
+            letter-spacing: 1px;
+        }
+
+        .search-box {
+            display: flex;
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .search-box input { 
+            flex: 1; border: none; background: transparent; padding: 10px 15px; 
+            outline: none; font-weight: 600; font-size: 1rem; color: var(--text-main);
+        }
+
+        /* KHUNG KẾT QUẢ CỐ ĐỊNH */
         .result-container {
-            min-height: 320px; 
+            height: 410px; /* Cố định tổng chiều cao để không nhảy */
             display: flex;
             flex-direction: column;
         }
 
-        .status-label { font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 15px; display: block; }
-
-        .search-box {
-            display: flex;
-            background: #f1f5f9;
-            border-radius: 14px;
-            padding: 5px;
-            margin-bottom: 10px;
+        .id-badge {
+            background: #eff6ff;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
         }
 
-        .search-box input { flex: 1; border: none; background: transparent; padding: 10px; outline: none; font-weight: 600; }
+        #id-display { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+
+        /* Khung thông tin User cố định */
+        .user-info-wrapper {
+            height: 100px; /* Giữ chỗ cho thông tin user */
+            margin-bottom: 15px;
+        }
+
+        .user-card {
+            height: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 2px dashed #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .user-card.active {
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            color: #166534;
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        /* Khung Nút và Message cố định */
+        .action-area {
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
 
         .btn-blue {
             background: var(--primary);
             color: white;
             border: none;
-            padding: 12px;
-            border-radius: 12px;
+            padding: 16px;
+            border-radius: 14px;
             font-weight: 700;
+            font-size: 1rem;
             cursor: pointer;
             width: 100%;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
         }
 
-        .btn-blue:disabled { background: #cbd5e1; cursor: not-allowed; }
-
-        /* Vùng hiển thị thông tin user (giữ chỗ sẵn) */
-        .user-placeholder {
-            margin-top: 15px;
-            padding: 15px;
-            border-radius: 16px;
-            background: #f8fafc;
-            border: 1px dashed #cbd5e1;
-            min-height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94a3b8;
-            font-size: 0.85rem;
-        }
-
-        .user-info-active {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: var(--text-main);
-            display: block;
-            text-align: left;
-        }
+        .btn-blue:active { transform: scale(0.98); }
+        .btn-blue:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; }
 
         #message {
-            margin-top: 15px;
             padding: 12px;
-            border-radius: 12px;
-            font-size: 0.9rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 600;
             text-align: center;
-            min-height: 45px; /* Giữ chỗ cho message */
-            display: none;
+            opacity: 0; /* Mặc định ẩn bằng opacity để giữ chỗ */
         }
 
-        .msg-success { background: #dcfce7; color: #166534; border: 1px solid #bcf0da; }
-        .msg-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        #message.show { opacity: 1; }
+
+        .msg-success { background: #dcfce7; color: #166534; }
+        .msg-error { background: #fee2e2; color: #991b1b; }
         .msg-loading { background: #f1f5f9; color: #475569; }
 
         @media (max-width: 850px) {
-            .main-content { grid-template-columns: 1fr; }
-            .panel-scanner { min-height: 350px; }
+            .main-content { grid-template-columns: 1fr; margin: 10px auto; }
+            .panel-scanner { height: 400px; border-width: 4px; }
+            .result-container { height: auto; min-height: 410px; }
         }
     </style>
 </head>
@@ -176,26 +221,29 @@
         <div class="glass-card">
             <span class="status-label">Nhập mã thủ công</span>
             <div class="search-box">
-                <input type="text" id="manualId" placeholder="ID khách hàng..." />
-                <button id="manual-send" class="btn-blue" style="width: 80px;">Tìm</button>
+                <input type="text" id="manualId" placeholder="Nhập ID khách..." />
+                <button id="manual-send" class="btn-blue" style="width: 70px; padding: 10px; font-size: 0.8rem;">TÌM</button>
             </div>
         </div>
 
         <div class="glass-card result-container">
-            <span class="status-label">Kết quả xử lý</span>
+            <span class="status-label">Trạng thái xử lý</span>
             
-            <div style="margin-bottom: 10px;">
-                <span style="font-size: 0.8rem; color: #64748b;">Mã đang chọn:</span>
-                <div id="id-display" style="font-size: 1.1rem; font-weight: 800; color: var(--primary);">-</div>
+            <div class="id-badge">
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px;">ID ĐANG CHỌN</div>
+                <div id="id-display">---</div>
             </div>
 
-            <div id="user-info-box" class="user-placeholder">
-                Chưa có dữ liệu khách hàng
+            <div class="user-info-wrapper">
+                <div id="user-info-box" class="user-card">
+                    <span style="font-size: 0.85rem; color: #94a3b8;">Chờ quét mã...</span>
+                </div>
             </div>
 
-            <button id="checkin-btn" class="btn-blue" style="margin-top: 15px; display: none;">XÁC NHẬN CHECK-IN</button>
-            
-            <div id="message"></div>
+            <div class="action-area">
+                <button id="checkin-btn" class="btn-blue" style="visibility: hidden;">XÁC NHẬN CHECK-IN</button>
+                <div id="message">Trạng thái sẵn sàng</div>
+            </div>
         </div>
     </section>
 </main>
@@ -216,25 +264,30 @@
 
     function showStatus(text, type) {
         elements.message.textContent = text;
-        elements.message.className = 'msg-' + type;
-        elements.message.style.display = "block";
+        elements.message.className = 'show msg-' + type;
     }
 
     function processIdFound(id) {
         if (!id) return;
         currentId = id.trim();
+        
+        // Cập nhật ID hiển thị
         elements.idDisplay.textContent = currentId;
         
-        // Reset trạng thái hiển thị
-        elements.userInfoBox.innerHTML = "Sẵn sàng xác nhận";
-        elements.userInfoBox.className = "user-placeholder";
-        elements.checkinBtn.style.display = "block";
-        elements.message.style.display = "none";
+        // Reset Card khách hàng về trạng thái chờ
+        elements.userInfoBox.innerHTML = '<span style="font-size: 0.85rem; color: #2563eb; font-weight:600;">Mã đã sẵn sàng. Vui lòng bấm xác nhận!</span>';
+        elements.userInfoBox.className = "user-card";
+        
+        // Hiển thị nút checkin bằng visibility để không nhảy layout
+        elements.checkinBtn.style.visibility = "visible";
+        
+        // Ẩn tin nhắn thông báo cũ
+        elements.message.className = "";
     }
 
     elements.checkinBtn.addEventListener("click", async () => {
         elements.checkinBtn.disabled = true;
-        showStatus("⏳ Đang gửi yêu cầu...", "loading");
+        showStatus("⏳ Đang xử lý dữ liệu...", "loading");
 
         try {
             const response = await fetch(endpoint, {
@@ -246,33 +299,36 @@
             const data = await response.json();
 
             if (data.status === "success") {
-                showStatus("✅ Check-in thành công!", "success");
-                elements.userInfoBox.className = "user-placeholder user-info-active";
+                showStatus("✅ CHECK-IN THÀNH CÔNG", "success");
+                elements.userInfoBox.className = "user-card active";
                 elements.userInfoBox.innerHTML = `
-                    <div style="font-weight: 800; font-size: 1.1rem;">${data.name}</div>
-                    <div style="font-size: 0.9rem; color: #475569;">${data.position}</div>
+                    <div style="font-size: 0.7rem; color: #166534; opacity: 0.8;">HỌ TÊN KHÁCH HÀNG</div>
+                    <div style="font-weight: 800; font-size: 1.2rem;">${data.name}</div>
+                    <div style="font-size: 0.9rem; margin-top: 4px;">${data.position || 'Khách mời'}</div>
                 `;
-                elements.checkinBtn.style.display = "none";
+                elements.checkinBtn.style.visibility = "hidden";
             } else {
-                // Hiển thị chính xác message lỗi từ server: "Mã checkin sai"
-                showStatus(`⚠️ ${data.message || 'Lỗi không xác định'}`, "error");
-                elements.userInfoBox.innerHTML = "Dữ liệu không hợp lệ";
-                elements.userInfoBox.className = "user-placeholder";
+                showStatus(`⚠️ ${data.message || 'Mã không hợp lệ'}`, "error");
+                elements.userInfoBox.innerHTML = '<span style="color: #ef4444;">Dữ liệu không chính xác</span>';
+                elements.userInfoBox.className = "user-card";
             }
         } catch (err) {
-            showStatus("❌ Lỗi kết nối server!", "error");
+            showStatus("❌ LỖI KẾT NỐI SERVER", "error");
         } finally {
             elements.checkinBtn.disabled = false;
         }
     });
 
     elements.manualSend.addEventListener("click", () => {
-        if(elements.manualInput.value) processIdFound(elements.manualInput.value);
+        if(elements.manualInput.value) {
+            processIdFound(elements.manualInput.value);
+            elements.manualInput.value = "";
+        }
     });
 
-    // Khởi tạo Scanner
+    // Khởi tạo Scanner với cấu hình tối ưu
     const html5QrCode = new Html5QrcodeScanner("scanner", { 
-        fps: 15, 
+        fps: 20, 
         qrbox: { width: 250, height: 250 },
         aspectRatio: 1.0
     });
