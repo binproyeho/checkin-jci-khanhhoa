@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>HKT QR Check-in Pro</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --success: #10b981;
+            --error: #ef4444;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 16px;
+            text-align: center;
+            background: white;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 { margin: 0; font-size: 1.2rem; color: var(--primary); font-weight: 800; }
+
+        .main-content {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 15px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+
+        /* --- VÙNG SCANNER (MÀU XANH) --- */
+        .panel-scanner {
+            background: var(--primary); /* Đổi sang màu xanh */
+            border-radius: 24px;
+            padding: 15px;
+            border: 5px solid white;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+            min-height: 450px; /* Cố định chiều cao tránh nhảy khung */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Ghi đè style của thư viện để có nút trắng chữ xanh */
+        #scanner { width: 100%; border: none !important; }
+        #scanner button {
+            background-color: white !important;
+            color: var(--primary) !important;
+            border: none !important;
+            padding: 12px 24px !important;
+            font-weight: 700 !important;
+            border-radius: 12px !important;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        #scanner span { color: white !important; font-weight: 500; }
+        #scanner select { padding: 8px; border-radius: 8px; margin: 10px 0; }
+
+        /* --- VÙNG ACTIONS --- */
+        .panel-actions { display: flex; flex-direction: column; gap: 20px; }
+
+        .glass-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        /* Cố định chiều cao khung kết quả để không nhảy */
+        .result-container {
+            min-height: 320px; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-label { font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 15px; display: block; }
+
+        .search-box {
+            display: flex;
+            background: #f1f5f9;
+            border-radius: 14px;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+
+        .search-box input { flex: 1; border: none; background: transparent; padding: 10px; outline: none; font-weight: 600; }
+
+        .btn-blue {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-blue:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        /* Vùng hiển thị thông tin user (giữ chỗ sẵn) */
+        .user-placeholder {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .user-info-active {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: var(--text-main);
+            display: block;
+            text-align: left;
+        }
+
+        #message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            min-height: 45px; /* Giữ chỗ cho message */
+            display: none;
+        }
+
+        .msg-success { background: #dcfce7; color: #166534; border: 1px solid #bcf0da; }
+        .msg-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .msg-loading { background: #f1f5f9; color: #475569; }
+
+        @media (max-width: 850px) {
+            .main-content { grid-template-columns: 1fr; }
+            .panel-scanner { min-height: 350px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🎯 HKT QR CHECK-IN PRO</h1>
+</header>
+
+<main class="main-content">
+    <section class="panel-scanner">
+        <div id="scanner"></div>
+    </section>
+
+    <section class="panel-actions">
+        <div class="glass-card">
+            <span class="status-label">Nhập mã thủ công</span>
+            <div class="search-box">
+                <input type="text" id="manualId" placeholder="ID khách hàng..." />
+                <button id="manual-send" class="btn-blue" style="width: 80px;">Tìm</button>
+            </div>
+        </div>
+
+        <div class="glass-card result-container">
+            <span class="status-label">Kết quả xử lý</span>
+            
+            <div style="margin-bottom: 10px;">
+                <span style="font-size: 0.8rem; color: #64748b;">Mã đang chọn:</span>
+                <div id="id-display" style="font-size: 1.1rem; font-weight: 800; color: var(--primary);">-</div>
+            </div>
+
+            <div id="user-info-box" class="user-placeholder">
+                Chưa có dữ liệu khách hàng
+            </div>
+
+            <button id="checkin-btn" class="btn-blue" style="margin-top: 15px; display: none;">XÁC NHẬN CHECK-IN</button>
+            
+            <div id="message"></div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const endpoint = "https://aaisolutions.cloud/webhook/demo-qr-checkin";
+    const apiKey = "binh@12345";
+    let currentId = null;
+
+    const elements = {
+        idDisplay: document.getElementById("id-display"),
+        message: document.getElementById("message"),
+        checkinBtn: document.getElementById("checkin-btn"),
+        manualInput: document.getElementById("manualId"),
+        manualSend: document.getElementById("manual-send"),
+        userInfoBox: document.getElementById("user-info-box")
+    };
+
+    function showStatus(text, type) {
+        elements.message.textContent = text;
+        elements.message.className = 'msg-' + type;
+        elements.message.style.display = "block";
+    }
+
+    function processIdFound(id) {
+        if (!id) return;
+        currentId = id.trim();
+        elements.idDisplay.textContent = currentId;
+        
+        // Reset trạng thái hiển thị
+        elements.userInfoBox.innerHTML = "Sẵn sàng xác nhận";
+        elements.userInfoBox.className = "user-placeholder";
+        elements.checkinBtn.style.display = "block";
+        elements.message.style.display = "none";
+    }
+
+    elements.checkinBtn.addEventListener("click", async () => {
+        elements.checkinBtn.disabled = true;
+        showStatus("⏳ Đang gửi yêu cầu...", "loading");
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "API-Key": apiKey },
+                body: JSON.stringify({ id: currentId, timestamp: new Date().toISOString() })
+            });
+
+            const data = await response.json();
+
+            if (data.status === "success") {
+                showStatus("✅ Check-in thành công!", "success");
+                elements.userInfoBox.className = "user-placeholder user-info-active";
+                elements.userInfoBox.innerHTML = `
+                    <div style="font-weight: 800; font-size: 1.1rem;">${data.name}</div>
+                    <div style="font-size: 0.9rem; color: #475569;">${data.position}</div>
+                `;
+                elements.checkinBtn.style.display = "none";
+            } else {
+                // Hiển thị chính xác message lỗi từ server: "Mã checkin sai"
+                showStatus(`⚠️ ${data.message || 'Lỗi không xác định'}`, "error");
+                elements.userInfoBox.innerHTML = "Dữ liệu không hợp lệ";
+                elements.userInfoBox.className = "user-placeholder";
+            }
+        } catch (err) {
+            showStatus("❌ Lỗi kết nối server!", "error");
+        } finally {
+            elements.checkinBtn.disabled = false;
+        }
+    });
+
+    elements.manualSend.addEventListener("click", () => {
+        if(elements.manualInput.value) processIdFound(elements.manualInput.value);
+    });
+
+    // Khởi tạo Scanner
+    const html5QrCode = new Html5QrcodeScanner("scanner", { 
+        fps: 15, 
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0
+    });
+    
+    html5QrCode.render((text) => processIdFound(text));
+</script>
+
+</body>
+</html>
